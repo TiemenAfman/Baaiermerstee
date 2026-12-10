@@ -95,7 +95,7 @@ Let op: een CSS-animatie op een element binnen een verborgen SVG-groep (`<g clas
 
 ## Menu aanpassen
 
-Alles staat in het `MENU`-object bovenin `<script>`. Een item is `[naam, prijs]` of `[naam, prijs, toelichting]`, bijvoorbeeld `['Kipnuggets', '2,50', '6 stuks']`. Nieuwe secties: een object `{ title, items }` toevoegen aan `left` of `right`; de kolomhoogte verdeelt zichzelf. `SNACK_VAN_DE_WEEK` en `EVENT` (vlak erna in het script) zijn losse kaarten met dezelfde `show`-vlag.
+Alles staat in het `MENU`-object bovenin `<script>`. Een item is `[naam, prijs]` of `[naam, prijs, toelichting]`, bijvoorbeeld `['Kipnuggets', '2,50', '6 stuks']`. Nieuwe secties: een object `{ title, items }` toevoegen aan `left` of `right`; de kolomhoogte verdeelt zichzelf. `SNACK_VAN_DE_WEEK` en `EVENT` (vlak erna in het script) zijn losse kaarten met dezelfde `show`-vlag. `SNACK_VAN_DE_WEEK` kent twee vormen: één aanbieding met `title`, `description` en `price` (grote ronde prijsbadge), of meerdere met `offers: [[naam, prijs], …]` (per regel een naam met een prijsplaatje; `label` is dan bijv. 'Weekaanbiedingen').
 
 ## Ontwerprichtlijnen
 

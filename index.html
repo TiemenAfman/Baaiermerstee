@@ -363,6 +363,50 @@
             92% { transform: rotate(-10deg) scale(1); }
         }
 
+        /* Meerdere weekaanbiedingen op één kaart: per regel een naam met een prijsplaatje */
+        .card.snack.multi {
+            flex-direction: column;
+            align-items: stretch;
+            padding: 40px 44px 46px 50px;
+        }
+        .snack .offer {
+            display: flex;
+            align-items: center;
+            margin-top: 30px;
+        }
+        .snack .offer .n {
+            flex: 1;
+            min-width: 0;
+            font-family: var(--serif);
+            font-size: 68px;   /* lange namen worden door JS iets verkleind */
+            line-height: 1.1;
+            white-space: nowrap;
+            color: var(--ink);
+        }
+        .snack .offer .tag {
+            flex: none;
+            margin-left: 28px;
+            padding: 18px 32px 20px;
+            border-radius: 999px;
+            background: var(--accent);
+            color: #1d1407;
+            font-family: var(--serif);
+            font-size: 66px;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            box-shadow: 0 8px 0 rgba(0, 0, 0, 0.25);
+            transform: rotate(-3deg);
+            animation: offerBeat 6s ease-in-out infinite;
+        }
+        .snack .offer + .offer .tag { animation-delay: 0.5s; }
+        .snack .offer .tag small { font-size: 46px; margin-right: 12px; }
+        @keyframes offerBeat {
+            0%, 80%, 100% { transform: rotate(-3deg) scale(1); }
+            86% { transform: rotate(0deg) scale(1.08); }
+            92% { transform: rotate(-4deg) scale(1); }
+        }
+
         /* ?debug: uitlezing van viewport en schaal, voor het instellen van het display */
         .debug {
             position: absolute;
@@ -1042,7 +1086,7 @@
             .theme-halloween #colRight > .card:first-child::after,
             .theme-kerst .land .xl > g, .snowfall .sway, .snowfall .fall, .kstar .halo div, .sleigh .bob, .sleigh .rl,
             .theme-kerst #colRight > .card:first-child::after,
-            .cb .gun, .foot .bub, .snack .badge { animation: none; }
+            .cb .gun, .foot .bub, .snack .badge, .snack .tag { animation: none; }
             .sk svg { transition: none; }
             .witch, .sint, .sleigh, .fireworks, .cb .flash, .cb .smoke { display: none; }
         }
@@ -1480,13 +1524,16 @@ const MENU = {
     ],
 };
 
-/* Snack-van-de-week-kaart bovenin de linkerkolom. Zet show op false om te verbergen. */
+/* Weekaanbieding-kaart bovenin de linkerkolom. Zet show op false om te verbergen.
+   Eén aanbieding: title, description en price (grote ronde prijsbadge).
+   Meerdere: offers als lijst van [naam, prijs]; title en price doen dan niet mee. */
 const SNACK_VAN_DE_WEEK = {
-    show: false,
-    label: 'Snack van de week',
-    title: 'Gehaktbal',
-    description: 'Alleen deze week',
-    price: '2,50',
+    show: true,
+    label: 'Weekaanbiedingen',
+    offers: [
+        ['Schnitzel met saus', '7,50'],
+        ['Met patat erbij', '10,00'],
+    ],
 };
 
 /* Activiteit-kaart onder in de linkerkolom. Zet show op false om te verbergen. */
@@ -1573,6 +1620,13 @@ const CHECK_MINUTES = 1;
             while (n.scrollWidth > avail && fs > 36) { fs -= 1; n.style.fontSize = fs + 'px'; }
             n.style.whiteSpace = n.scrollWidth > avail ? 'normal' : '';
         });
+        document.querySelectorAll('.snack .offer').forEach(offer => {
+            const n = offer.querySelector('.n');
+            let fs = 68;
+            n.style.fontSize = '';
+            while (n.scrollWidth > n.clientWidth && fs > 44) { fs -= 1; n.style.fontSize = fs + 'px'; }
+            n.style.whiteSpace = n.scrollWidth > n.clientWidth ? 'normal' : '';
+        });
     }
 
     function eventHTML(ev) {
@@ -1588,6 +1642,16 @@ const CHECK_MINUTES = 1;
     }
 
     function snackHTML(sp) {
+        if (sp.offers && sp.offers.length) {
+            const offers = sp.offers.map(([name, price]) =>
+                `<div class="offer"><span class="n">${esc(name)}</span><span class="tag"><small>€</small>${esc(price)}</span></div>`
+            ).join('');
+            return `<section class="card event snack multi">
+                <div class="label">${esc(sp.label)}</div>
+                ${sp.description ? `<div class="when">${esc(sp.description)}</div>` : ''}
+                ${offers}
+            </section>`;
+        }
         return `<section class="card event snack">
             <div class="txt">
                 <div class="label">${esc(sp.label)}</div>
