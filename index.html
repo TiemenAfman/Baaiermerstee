@@ -407,6 +407,105 @@
             92% { transform: rotate(-4deg) scale(1); }
         }
 
+        /* ── KORT MENU (bijv. de bingoavond met munten) ─────────────
+           Vervangt tijdelijk het hele menubord: een rij bingoballen, een titel en een paar grote
+           regels met de prijs op een bingobal. Het gewone bord blijft eronder staan (visibility),
+           zodat fitRows gewoon kan blijven meten. */
+        #stage:not(.kort-on) .kort { display: none; }
+        #stage.kort-on .board { visibility: hidden; }
+        .kort {
+            position: absolute;
+            left: 0;
+            top: 600px;
+            width: 2160px;
+            height: 3060px;
+            padding: 10px 72px 40px;
+            display: flex;
+            flex-direction: column;
+        }
+        .kball {
+            display: block;
+            position: relative;
+            flex: none;
+            border-radius: 50%;
+            background: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 46%) #c8322d;
+            box-shadow: 0 12px 0 rgba(0, 0, 0, 0.25);
+            animation: kballBob 4.2s ease-in-out infinite alternate;
+        }
+        .kball.c1 { background-color: #2f8a55; animation-delay: -1.4s; }
+        .kball.c2 { background-color: var(--accent); animation-delay: -2.8s; }
+        .kball b {
+            position: absolute;
+            left: 20%;
+            top: 20%;
+            width: 60%;
+            height: 60%;
+            border-radius: 50%;
+            background: #fbf6ea;
+            color: #1d1407;
+            font-family: var(--serif);
+            font-weight: 400;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+        @keyframes kballBob {
+            from { transform: translateY(-7px) rotate(-6deg); }
+            to { transform: translateY(7px) rotate(6deg); }
+        }
+        .kort .head { text-align: center; }
+        .kort .letters { display: flex; justify-content: center; }
+        .kort .letters .kball { width: 270px; height: 270px; margin: 0 20px; }
+        .kort .letters .kball b { font-size: 120px; line-height: 158px; }
+        .kort h1 {
+            font-family: var(--serif);
+            font-weight: 400;
+            font-size: 170px;
+            line-height: 1.05;
+            color: var(--ink);
+            margin: 44px 0 0;
+        }
+        .kort .sub {
+            margin-top: 18px;
+            font-size: 62px;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--accent);
+        }
+        .kort .item {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            align-items: center;
+            margin-top: 48px;
+            padding: 0 70px 0 84px;
+            border: 5px solid var(--accent);
+            border-radius: 44px;
+            background: linear-gradient(120deg, rgba(var(--accent-rgb), 0.30), rgba(var(--accent-rgb), 0.08) 70%);
+            box-shadow: 0 0 0 10px rgba(var(--accent-rgb), 0.14);
+        }
+        .kort .item .n {
+            flex: 1;
+            min-width: 0;
+            font-family: var(--serif);
+            font-size: 210px;   /* lange namen worden door JS iets verkleind */
+            line-height: 1.05;
+            white-space: nowrap;
+            color: var(--ink);
+        }
+        .kort .item .pr { display: block; flex: none; width: 420px; margin-left: 40px; text-align: center; }
+        .kort .item .kball { width: 380px; height: 380px; margin: 0 auto; }
+        .kort .item .kball b { font-size: 170px; line-height: 222px; }
+        .kort .item .u {
+            margin-top: 34px;
+            font-size: 80px;
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--accent);
+        }
+
         /* ?debug: uitlezing van viewport en schaal, voor het instellen van het display */
         .debug {
             position: absolute;
@@ -1086,7 +1185,7 @@
             .theme-halloween #colRight > .card:first-child::after,
             .theme-kerst .land .xl > g, .snowfall .sway, .snowfall .fall, .kstar .halo div, .sleigh .bob, .sleigh .rl,
             .theme-kerst #colRight > .card:first-child::after,
-            .cb .gun, .foot .bub, .snack .badge, .snack .tag { animation: none; }
+            .cb .gun, .foot .bub, .snack .badge, .snack .tag, .kball { animation: none; }
             .sk svg { transition: none; }
             .witch, .sint, .sleigh, .fireworks, .cb .flash, .cb .smoke { display: none; }
         }
@@ -1450,6 +1549,9 @@
         <div class="col" id="colRight"></div>
     </main>
 
+    <!-- Kort menu dat tijdelijk het menubord vervangt (KORT_MENU in het script) -->
+    <section class="kort" id="kort"></section>
+
     <footer class="foot">
         <div class="deco pk t-halloween"></div>
         <div class="deco gift t-sinterklaas"></div>
@@ -1533,6 +1635,25 @@ const SNACK_VAN_DE_WEEK = {
     offers: [
         ['Schnitzel met saus', '7,50'],
         ['Met patat', '10,00'],
+    ],
+};
+
+/* Kort menu dat tijdelijk het hele menubord vervangt, bijv. op de bingoavond met munten.
+   'van' en 'tot' als 'jjjj-mm-ddTuu:mm', lokale tijd ('tot' exclusief): daarbuiten staat gewoon het
+   menubord er en hoeft er niets te worden teruggezet. Een item is [naam, aantal munten].
+   'letters' = de bingoballen bovenaan, 'munt' = enkelvoud en meervoud onder de prijsbal. */
+const KORT_MENU = {
+    show: true,
+    van: '2026-12-18T00:00',
+    tot: '2026-12-19T06:00',
+    letters: 'BINGO',
+    title: 'Kerstbingo',
+    text: 'Vanavond betaal je met munten',
+    munt: ['munt', 'munten'],
+    items: [
+        ['Pitcher', 5],
+        ['Eierbal', 1],
+        ['Bitterballen', 2],
     ],
 };
 
@@ -2459,12 +2580,50 @@ const CHECK_MINUTES = 1;
         posterEl.classList.toggle('show', show);
     }
 
+    /* ── Kort menu (KORT_MENU bovenin) ──
+       Volgt now(), dus ?t= en ?demo doen mee; buiten 'van'..'tot' staat het gewone menubord er. */
+    const kortEl = document.getElementById('kort');
+    let kortOn = false;
+    function fitKort() {
+        if (!kortOn) return;
+        kortEl.querySelectorAll('.item .n').forEach(n => {
+            let fs = 210;
+            n.style.fontSize = '';
+            while (n.scrollWidth > n.clientWidth && fs > 110) { fs -= 2; n.style.fontSize = fs + 'px'; }
+        });
+    }
+    if (KORT_MENU.show) {
+        const k = KORT_MENU;
+        const ball = (txt, i) => `<span class="kball c${i % 3}"><b>${esc(txt)}</b></span>`;
+        kortEl.innerHTML =
+            `<div class="head">
+                ${k.letters ? `<div class="letters">${[...k.letters].map(ball).join('')}</div>` : ''}
+                <h1>${esc(k.title)}</h1>
+                ${k.text ? `<div class="sub">${esc(k.text)}</div>` : ''}
+            </div>` +
+            k.items.map(([name, n], i) =>
+                `<div class="item"><span class="n">${esc(name)}</span><span class="pr">${ball(n, i)}<div class="u">${esc(k.munt[n === 1 ? 0 : 1])}</div></span></div>`
+            ).join('');
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitKort);
+        if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitKort);
+    }
+    function updateKort(date) {
+        const k = KORT_MENU;
+        const stamp = `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}T${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+        const on = !!k.show && (!k.van || stamp >= k.van) && (!k.tot || stamp < k.tot);
+        if (on === kortOn) return;
+        kortOn = on;
+        stage.classList.toggle('kort-on', on);
+        fitKort();
+    }
+
     let lastSkyMinute = -1;
     function render() {
         const t = now();
         timeEl.textContent = fmtTime(t);
         applyTheme(themeFor(t));            /* wisselt om middernacht vanzelf, ook bij ?t= en ?demo */
         updatePoster(t);
+        updateKort(t);
 
         const minute = Math.floor(t.getTime() / 60000);
         if (minute === lastSkyMinute && mode !== 'demo') return;

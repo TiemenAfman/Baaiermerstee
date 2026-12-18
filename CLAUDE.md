@@ -97,6 +97,8 @@ Let op: een CSS-animatie op een element binnen een verborgen SVG-groep (`<g clas
 
 Alles staat in het `MENU`-object bovenin `<script>`. Een item is `[naam, prijs]` of `[naam, prijs, toelichting]`, bijvoorbeeld `['Kipnuggets', '2,50', '6 stuks']`. Nieuwe secties: een object `{ title, items }` toevoegen aan `left` of `right`; de kolomhoogte verdeelt zichzelf. `SNACK_VAN_DE_WEEK` en `EVENT` (vlak erna in het script) zijn losse kaarten met dezelfde `show`-vlag. `SNACK_VAN_DE_WEEK` kent twee vormen: één aanbieding met `title`, `description` en `price` (grote ronde prijsbadge), of meerdere met `offers: [[naam, prijs], …]` (per regel een naam met een prijsplaatje; `label` is dan bijv. 'Weekaanbiedingen').
 
+`KORT_MENU` (tussen `SNACK_VAN_DE_WEEK` en `EVENT`) vervangt tijdelijk het hele menubord door een kort menu, bijv. op de bingoavond met munten: `{ show, van, tot, letters, title, text, munt, items }`, met `van`/`tot` als `'jjjj-mm-ddTuu:mm'` in lokale tijd (`tot` exclusief) en een item als `[naam, aantal munten]`. `render()` roept elke seconde `updateKort(now())` aan, die de klasse `kort-on` op `#stage` zet: dan is `.kort` zichtbaar en staat `.board` op `visibility: hidden` (niet `display: none`, zodat `fitRows` blijft kloppen). Buiten de periode staat gewoon het menubord er, dus er hoeft niets te worden teruggezet. De bingoballen (`.kball`, rood, groen en accentkleur) zijn alleen CSS; `fitKort()` verkleint te lange namen. Testen met `?t=2026-12-18T20:00`.
+
 ## Ontwerprichtlijnen
 
 - Accentkleur: geel `#f9a825` (prijzen, koppen, zon, kaartranden); in CSS altijd via `var(--accent)` of `rgba(var(--accent-rgb), …)`, zodat een thema hem kan vervangen
